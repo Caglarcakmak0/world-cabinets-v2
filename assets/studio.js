@@ -7,10 +7,40 @@ function select(selector, active) {
 }
 function swap(image, name) {
   const base = 'assets/images/' + name;
-  const width = name.startsWith('view') ? 1200 : name === 'home01' ? 1448 : name.startsWith('home') ? 1920 : name === 'before04' ? 1066 : 1600;
+  const width = name === 'home01' ? 1448 : name.startsWith('home') ? 1920 :
+    name === 'before04' ? 1066 : /^(?:before|after|view04)/.test(name) ? 1600 : 1200;
+  image.dataset.subject = name;
   image.srcset = base + '-720.webp 720w, ' + base + '.webp ' + width + 'w';
   image.src = base + '.webp';
 }
+
+// Accumulate travel in one direction so trackpad noise doesn't flip the header.
+const nav = $('.nav');
+let previous = Math.max(0, scrollY), travel = 0, scheduled = false;
+function updateNav() {
+  scheduled = false;
+  const y = Math.max(0, Math.min(scrollY, document.documentElement.scrollHeight - innerHeight));
+  const distance = y - previous;
+  previous = y;
+  if (nav.classList.contains('is-open') || y <= nav.offsetHeight) {
+    travel = 0;
+    nav.classList.remove('is-away');
+    return;
+  }
+  travel = travel * distance < 0 ? distance : travel + distance;
+  if (travel >= 26 || travel <= -9) {
+    nav.classList.toggle('is-away', travel > 0);
+    travel = 0;
+  }
+}
+addEventListener('scroll', () => {
+  if (!scheduled) requestAnimationFrame(updateNav);
+  scheduled = true;
+}, {passive: true});
+nav.addEventListener('focusin', () => {
+  nav.classList.remove('is-away');
+  travel = 0;
+});
 const canvas = $('#compare');
 const range = $('.canvas input');
 const before = $('.before'), after = $('.after');
@@ -26,7 +56,24 @@ listen('[data-room]', button => {
   select('[data-room]',button);
   swap($('#room'), button.dataset.room);
   $('#room').alt = button.dataset.alt;
+  $('.hero .drawing').src = 'assets/lines/' + button.dataset.drawing + '.svg';
 });
+
+function showDetail(button, expand = true) {
+  document.querySelectorAll('[data-choice]').forEach(item => {
+    const active = item === button && expand;
+    item.setAttribute('aria-expanded', active);
+    document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+  });
+  select('[data-pin]', expand ? $('[data-pin="' + button.dataset.choice + '"]') : null);
+  if (expand && button.dataset.file) {
+    const photo = $('.feature-picture img');
+    swap(photo, button.dataset.file);
+    photo.alt = button.dataset.alt;
+  }
+}
+listen('[data-choice]', button => showDetail(button, button.getAttribute('aria-expanded') !== 'true'));
+listen('[data-pin]', pin => showDetail($('[data-choice="' + pin.dataset.pin + '"]')));
 if (canvas) {
   const views = {
     1:['Wood cabinets and wall ovens next to the cooktop','Stainless hood above a black cooktop'],
