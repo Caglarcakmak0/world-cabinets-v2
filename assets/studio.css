@@ -233,3 +233,14 @@ html:has(dialog[open]){overflow:hidden}
 .footer .identity span{margin-left:0}
 .footer .directory .identity{letter-spacing:.075em}
 @media(max-width:639px){.footer .directory .identity{letter-spacing:.045em}}
+@media(max-width:360px) and (max-height:700px){
+ html:root{--nav:72px;--hgap:16px;--hpadb:12px}
+ .index .hero .hero__text h1{font-size:34px;margin-top:12px}
+ .index .hero .hero__lead{margin-top:12px;line-height:1.45}
+ .index .hero .hero__text .btn-row{margin-top:14px}
+ .index .hero .btn{min-height:46px}
+ .index .hero.hero--split .hero-text.hero__grid{gap:16px}
+ .index .hero.hero--split .hero__grid .hero__media{gap:4px}
+ .index .rooms button{min-height:60px}
+ .index .hero .enlarge{top:10px;bottom:auto}
+}
